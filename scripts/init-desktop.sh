@@ -22,6 +22,17 @@ done
 # Small settling delay for window manager to register
 sleep 0.5
 
+# 0. Ensure Window Manager (xfwm4) is running (recover if xfce4-session failed to start it)
+if ! pgrep -x xfwm4 >/dev/null 2>&1; then
+    setsid xfwm4 --replace </dev/null >/tmp/xfwm4.log 2>&1 &
+    for _i in $(seq 1 30); do
+        if wmctrl -m >/dev/null 2>&1; then
+            break
+        fi
+        sleep 0.1
+    done
+fi
+
 # 1. Ensure 10 Workspaces exist in EWMH
 wmctrl -n 10 2>/dev/null || true
 
@@ -62,6 +73,7 @@ if command -v xfconf-query >/dev/null 2>&1; then
     xfconf-query -c xfce4-panel -p /panels/panel-1/length -n -t uint -s 100 2>/dev/null || true
     xfconf-query -c xfce4-panel -p /plugins/plugin-1 -n -t string -s "whiskermenu" 2>/dev/null || true
     xfconf-query -c xfwm4 -p /general/theme -s "MyEnvMint-Dark" 2>/dev/null || true
+    xfconf-query -c xfce4-session -p /general/SaveOnExit -n -t bool -s false 2>/dev/null || true
 fi
 if command -v dconf >/dev/null 2>&1; then
     dconf write /org/cinnamon/menu-key-binding "'<Super>F1'" 2>/dev/null || true

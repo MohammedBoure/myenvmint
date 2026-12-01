@@ -156,7 +156,7 @@ if command -v xfconf-query >/dev/null 2>&1; then
     xfconf-query -c xfce4-panel -p /panels/panel-1/length -n -t uint -s 100 2>/dev/null || true
     xfconf-query -c xfce4-panel -p /plugins/plugin-1 -n -t string -s "whiskermenu" 2>/dev/null || true
     xfconf-query -c xfwm4 -p /general/theme -s "MyEnvMint-Dark" 2>/dev/null || true
-    (DISPLAY=:0 xfce4-panel -r >/dev/null 2>&1 &) || true
+    xfconf-query -c xfce4-session -p /general/SaveOnExit -n -t bool -s false 2>/dev/null || true
 fi
 if command -v dconf >/dev/null 2>&1; then
     dconf write /org/cinnamon/menu-key-binding "'<Super>F1'" 2>/dev/null || true
@@ -166,5 +166,8 @@ fi
 
 echo "==> Reloading running daemons..."
 /bin/bash "$HOME/.config/myenvmint/init-desktop.sh"
+if command -v xfce4-panel >/dev/null 2>&1; then
+    (xfce4-panel -r >/dev/null 2>&1 &) || true
+fi
 
 echo "==> Applied changes and reloaded all components successfully!"
